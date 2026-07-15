@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>渠道经分 · 利润分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>渠道经分</h1>
+        </div>
+        <p>上传分渠道利润表，选择渠道后即可查看收入 / 利润达成、同比与费率驱动因素。</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-ghost" href="./sample/channel-pl-template.csv" download>下载模板</a>
+        <button type="button" class="btn btn-ghost" id="loadSampleBtn">载入示例数据</button>
+      </div>
+    </header>
+
+    <section class="upload-stage" id="uploadStage" aria-label="上传利润表">
+      <div class="upload-icon" aria-hidden="true">↑</div>
+      <h2>上传分渠道利润表</h2>
+      <p>支持 Excel（.xlsx / .xls）或 CSV。表头需包含：渠道、科目、本期实际、本期目标、去年同期。</p>
+      <div class="upload-actions">
+        <label class="btn btn-primary" for="fileInput">选择文件</label>
+        <input id="fileInput" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden />
+      </div>
+      <p class="hint">也可直接把文件拖到此区域。科目中需有收入与利润行，其余费用行将参与费率因素分析。</p>
+      <div class="error-box" id="uploadError" hidden></div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-live="polite">
+      <div class="controls">
+        <div class="field">
+          <label for="channelSelect">选择渠道</label>
+          <select id="channelSelect"></select>
+        </div>
+        <div class="file-meta">
+          <strong id="fileName">—</strong>
+          <span id="rowCount">—</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 id="analysisTitle">渠道利润分析</h2>
+        <p id="analysisSubtitle">选定渠道后自动计算达成、同比与费率变动影响。</p>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="factors">
+        <div class="factors-intro">
+          <div>
+            <h3>影响利润的费率因素</h3>
+            <p>按「费率同比变动绝对值」排序，标出对本期利润拖累 / 贡献最大的科目。</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span class="up">费率上升（拖累）</span>
+            <span class="down">费率下降（贡献）</span>
+          </div>
+        </div>
+        <div class="factor-list" id="factorList"></div>
+        <div class="insights" id="insights"></div>
+      </div>
+
+      <p class="note">费率 = 科目金额 ÷ 营业收入；利润影响粗估 = 费率变动 × 本期收入。</p>
+    </section>
+  </div>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>
